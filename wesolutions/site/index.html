@@ -27,8 +27,6 @@
 .top{position:sticky;top:0;z-index:30;background:rgba(243,238,227,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .top .row{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:72px;flex-wrap:wrap}
 nav.main{display:flex;align-items:center;gap:22px;flex-wrap:wrap;font-weight:500;font-size:15px}
-nav.main .link{text-decoration:none;color:var(--ink-2)}nav.main .link:hover{color:var(--ink)}
-@media (max-width:900px){nav.main .link{display:none}}
 .rail{padding-bottom:10px}
 .track{position:relative;height:3px;background:var(--line);border-radius:3px;overflow:hidden}
 .fill{position:absolute;inset:0;background:var(--dot);transform-origin:left;transform:scaleX(.1);transition:transform .4s}
@@ -251,10 +249,6 @@ footer .cols a{color:var(--ink-2)}
  <div class="wrap row">
   <a class="wordmark" href="#top" aria-label="wesolutions">wesolutions<span class="dot">.</span></a>
   <nav class="main" aria-label="Main">
-   <a class="link" href="#products"><span class="en">Products</span><span class="ar">المنتجات</span></a>
-   <a class="link" href="#custom"><span class="en">Custom software</span><span class="ar">برمجيات مخصصة</span></a>
-   <a class="link" href="#journey"><span class="en">How we work</span><span class="ar">كيف نعمل</span></a>
-   <a class="link" href="#clients"><span class="en">Clients</span><span class="ar">العملاء</span></a>
    <button class="lang" id="lang" type="button"><span class="en">عربي</span><span class="ar">English</span></button>
    <a class="btn btn-ink btn-sm" href="#contact"><span class="en">Talk to us</span><span class="ar">تواصل معنا</span></a>
   </nav>
@@ -262,7 +256,7 @@ footer .cols a{color:var(--ink-2)}
  <nav class="wrap rail" aria-label="Your journey">
   <div class="track"><div class="fill" id="fill"></div></div>
   <div class="stops">
-   <a class="stop on" href="#top"><span class="n">1</span><span class="t"><span class="en">Start</span><span class="ar">البداية</span></span></a>
+   <a class="stop on" href="#top"><span class="n">1</span><span class="t"><span class="en">Who we are</span><span class="ar">من نحن</span></span></a>
    <a class="stop" href="#products"><span class="n">2</span><span class="t"><span class="en">Products</span><span class="ar">المنتجات</span></span></a>
    <a class="stop" href="#journey"><span class="n">3</span><span class="t"><span class="en">How we work</span><span class="ar">كيف نعمل</span></span></a>
    <a class="stop" href="#clients"><span class="n">4</span><span class="t"><span class="en">Clients</span><span class="ar">العملاء</span></span></a>
