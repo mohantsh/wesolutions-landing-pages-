@@ -1,0 +1,33 @@
+# wesales' landing page (wesales/site → https://wesales.wesolutions.tech) on the VPS: a static nginx container. Used by wesales/deploy/deploy.sh.
+# The page's files live in /root/wesales-landing/site (copied by the deploy, swapped in one move), served read-only.
+services:
+  landing:
+    image: nginx:1.27-alpine
+    container_name: wesales-landing
+    restart: unless-stopped
+    volumes:
+      - /root/wesales-landing/site:/usr/share/nginx/html:ro
+      - /root/wesales-landing/deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "127.0.0.1:18660:80"   # only reachable from the VPS itself (the deploy's check)
+    networks:
+      - shared
+    # Published through the server's Traefik (Let's Encrypt). Needs a DNS A record wesales.wesolutions.tech → the VPS.
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=n8n-uyf1_default"
+      - "traefik.http.routers.wesaleslanding.entrypoints=websecure"
+      - "traefik.http.routers.wesaleslanding.rule=Host(`wesales.wesolutions.tech`)"
+      - "traefik.http.routers.wesaleslanding.tls=true"
+      - "traefik.http.routers.wesaleslanding.tls.certresolver=letsencrypt"
+      - "traefik.http.services.wesaleslanding.loadbalancer.server.port=80"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  shared:
+    external: true
+    name: n8n-uyf1_default

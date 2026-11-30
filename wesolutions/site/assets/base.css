@@ -1,0 +1,45 @@
+/* wesolutions company site: shared tokens and basics (index.html and 404.html) */
+:root{--cream:#F3EEE3;--cream-2:#EAE3D4;--ink:#14130F;--ink-2:#3A3830;--mute:#6B675C;--line:rgba(20,19,15,.12);--dot:#FF6B3D;--green:#0F3D35;--mint:#BEECE0;
+ --head:'Bricolage Grotesque','Alexandria',system-ui,sans-serif;--body:'Inter','Almarai',system-ui,sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+html,body{overflow-x:clip}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6}
+html.ar body{line-height:1.85}
+h1,h2,h3{font-family:var(--head);font-weight:800;margin:0;line-height:1.06;letter-spacing:-.02em}
+html.ar h1,html.ar h2,html.ar h3{letter-spacing:0;line-height:1.35}
+p{margin:0}
+a{color:inherit}
+html.en .ar,html.ar .en{display:none!important}
+.dot{color:var(--dot)}
+.pn{unicode-bidi:isolate}
+.wrap{max-width:1200px;margin:0 auto;padding-left:32px;padding-right:32px}
+@media (max-width:720px){.wrap{padding-left:18px;padding-right:18px}}
+.sec{padding-top:80px;padding-bottom:80px}
+@media (max-width:900px){.sec{padding-top:64px;padding-bottom:64px}}
+section{scroll-margin-top:140px}
+:focus-visible{outline:2px solid var(--dot);outline-offset:3px}
+.wordmark{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:22px;letter-spacing:-.02em;text-decoration:none;direction:ltr;color:var(--ink)}
+.eyebrow{font-size:13px;font-weight:600;color:var(--green);letter-spacing:.04em}
+html.ar .eyebrow{letter-spacing:0;font-size:14px}
+.h2{font-size:clamp(32px,4vw,52px);margin-top:10px;max-width:22ch}
+.lead{font-size:18px;color:var(--ink-2)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 24px;border-radius:999px;font:inherit;font-weight:700;font-size:15.5px;cursor:pointer;text-decoration:none;border:1.5px solid transparent;transition:background .15s,color .15s,transform .15s;white-space:nowrap}
+.btn:active{transform:translateY(1px)}
+.btn-sm{min-height:44px;padding:8px 18px;font-weight:600}
+.btn-ink{background:var(--ink);color:var(--cream)}.btn-ink:hover{background:#000}
+.btn-dot{background:var(--dot);color:var(--ink)}.btn-dot:hover{background:#FF8259}
+.btn-ghost{color:#fff;border-color:#ffffff66;font-weight:600}.btn-ghost:hover{background:#ffffff14}
+.lang{border:1.5px solid var(--ink);border-radius:999px;padding:6px 14px;min-height:44px;background:none;font:inherit;font-weight:600;cursor:pointer;color:var(--ink)}
+.lang:hover{background:var(--ink);color:var(--cream)}
+.arrow{display:inline-block;transition:transform .15s}html.ar .arrow{transform:scaleX(-1)}
+@media (max-width:520px){.btn{white-space:normal;text-align:center}}
+
+/* scroll reveal: elements rise into view as the reader scrolls (browsers without scroll timelines just show them) */
+@keyframes rv{from{opacity:0;transform:translateY(48px)}to{opacity:1;transform:none}}
+@supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference){
+ .rv{animation:rv linear both;animation-timeline:view();animation-range:entry 0% entry 50%}
+ .rv2{animation:rv linear both;animation-timeline:view();animation-range:entry 10% entry 60%}
+ .rv3{animation:rv linear both;animation-timeline:view();animation-range:entry 20% entry 70%}
+}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}

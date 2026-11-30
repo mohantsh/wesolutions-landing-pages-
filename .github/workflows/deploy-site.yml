@@ -1,0 +1,87 @@
+# Deploys one landing page to the VPS. Called by deploy.yml, once per page that changed.
+#   <site>/site/.    → /root/<remote>/incoming/   (then deploy.sh swaps it in, keeps the old one as site.prev)
+#   <site>/deploy/*  → /root/<remote>/deploy/     (deploy.sh, docker-compose.yml, nginx.conf)
+# deploy.sh checks the page answers and puts the previous site back if it doesn't.
+name: Deploy one site
+
+on:
+  workflow_call:
+    inputs:
+      site:
+        description: Folder in this repo (wesolutions or wesales)
+        required: true
+        type: string
+      remote:
+        description: Folder under /root on the VPS (wesolutions-site or wesales-landing)
+        required: true
+        type: string
+      url:
+        description: The page's public address, for the summary
+        required: true
+        type: string
+    secrets:
+      VPS_SSH_KEY:
+        required: true
+
+env:
+  VPS_HOST: 177.7.63.118
+  VPS_USER: root
+  VPS_KNOWN_HOSTS: "177.7.63.118 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAII33Sttef6duZAEyRzM4qlR8uY1L6bWr/0dHWrFoJury"
+
+jobs:
+  deploy:
+    name: Deploy ${{ inputs.site }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the page
+        run: |
+          f="${{ inputs.site }}/site/index.html"
+          [ -f "$f" ] || { echo "::error::$f is missing"; exit 1; }
+          head -c 15 "$f" | grep -qi '^<!doctype html>' || { echo "::error::$f must start with <!doctype html>"; exit 1; }
+
+      - name: SSH setup
+        env:
+          SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          [ -n "$SSH_KEY" ] || { echo "::error::the VPS_SSH_KEY secret is not set"; exit 1; }
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          # Accepted forms: the key file as is, or one line from `base64 -w0 ~/.ssh/github_deploy` (safer to copy).
+          # A key copied from a web terminal or Windows can carry \r, spaces or blank lines: they are cleaned.
+          clean=$(printf '%s\n' "$SSH_KEY" | tr -d '\r' | sed -e 's/[[:space:]]*$//' -e 's/^[[:space:]]*//' | sed '/^$/d')
+          if printf '%s' "$clean" | grep -q -- '-----BEGIN'; then
+            printf '%s\n' "$clean" > ~/.ssh/deploy_key
+          else
+            printf '%s' "$clean" | tr -d ' \n' | base64 -d > ~/.ssh/deploy_key 2>/dev/null || true
+            # only the body of the key file was pasted (no BEGIN/END lines): put them back
+            if head -c 14 ~/.ssh/deploy_key | grep -q 'openssh-key-v1'; then
+              { echo '-----BEGIN OPENSSH PRIVATE KEY-----'; base64 -w70 ~/.ssh/deploy_key; echo '-----END OPENSSH PRIVATE KEY-----'; } > ~/.ssh/deploy_key.pem
+              mv ~/.ssh/deploy_key.pem ~/.ssh/deploy_key
+            fi
+          fi
+          chmod 600 ~/.ssh/deploy_key
+          if ! ssh-keygen -y -f ~/.ssh/deploy_key > /dev/null; then
+            echo "::error::VPS_SSH_KEY is not a valid private key: on the VPS run  base64 -w0 ~/.ssh/github_deploy  and paste that one line as the secret"
+            exit 1
+          fi
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Copy the site and its deploy files
+        run: |
+          R=/root/${{ inputs.remote }}
+          ssh -i ~/.ssh/deploy_key "$VPS_USER@$VPS_HOST" "mkdir -p $R/deploy && rm -rf $R/incoming && mkdir -p $R/incoming"
+          scp -i ~/.ssh/deploy_key ${{ inputs.site }}/deploy/deploy.sh ${{ inputs.site }}/deploy/docker-compose.yml ${{ inputs.site }}/deploy/nginx.conf "$VPS_USER@$VPS_HOST:$R/deploy/"
+          scp -r -i ~/.ssh/deploy_key ${{ inputs.site }}/site/. "$VPS_USER@$VPS_HOST:$R/incoming/"
+
+      - name: Deploy
+        run: |
+          ssh -i ~/.ssh/deploy_key "$VPS_USER@$VPS_HOST" "sh /root/${{ inputs.remote }}/deploy/deploy.sh"
+          echo "### ${{ inputs.site }} deployed at ${{ inputs.url }}" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Clean up key
+        if: always()
+        run: rm -f ~/.ssh/deploy_key

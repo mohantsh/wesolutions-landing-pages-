@@ -1,0 +1,63 @@
+# Every push to main deploys the landing pages whose folder changed:
+#   wesolutions/  → https://wesolutions.tech         (container wesolutions-site, /root/wesolutions-site)
+#   wesales/      → https://wesales.wesolutions.tech (container wesales-landing, /root/wesales-landing)
+# Run it by hand (Actions → Deploy → Run workflow) to deploy both.
+#
+# One repository secret is needed (Settings → Secrets and variables → Actions):
+#   VPS_SSH_KEY   private key of the deploy key (its public half is in the VPS's ~/.ssh/authorized_keys)
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  changes:
+    name: What changed
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      wesolutions: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.wesolutions == 'true' }}
+      wesales: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.wesales == 'true' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            wesolutions:
+              - 'wesolutions/**'
+              - '.github/workflows/deploy-site.yml'
+            wesales:
+              - 'wesales/**'
+              - '.github/workflows/deploy-site.yml'
+
+  wesolutions:
+    needs: changes
+    if: needs.changes.outputs.wesolutions == 'true'
+    concurrency:
+      group: deploy-wesolutions-site
+      cancel-in-progress: false
+    uses: ./.github/workflows/deploy-site.yml
+    with:
+      site: wesolutions
+      remote: wesolutions-site
+      url: https://wesolutions.tech
+    secrets:
+      VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+
+  wesales:
+    needs: changes
+    if: needs.changes.outputs.wesales == 'true'
+    concurrency:
+      group: deploy-wesales-landing
+      cancel-in-progress: false
+    uses: ./.github/workflows/deploy-site.yml
+    with:
+      site: wesales
+      remote: wesales-landing
+      url: https://wesales.wesolutions.tech
+    secrets:
+      VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}

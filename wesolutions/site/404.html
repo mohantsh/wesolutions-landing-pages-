@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en" dir="ltr" class="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>404 · This page isn't built yet · wesolutions.</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F3EEE3">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2314130F'/%3E%3Ctext x='8' y='22' font-family='Arial' font-weight='900' font-size='17' fill='white'%3Ew%3C/text%3E%3Ccircle cx='24' cy='20.5' r='2.6' fill='%23FF6B3D'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;800&family=Almarai:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/base.css?v=20261129">
+<link rel="stylesheet" href="/assets/oops.css?v=20261129">
+<style>
+.big{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(96px,16vw,180px);line-height:.9;letter-spacing:-.04em;direction:ltr}
+.big span{color:var(--dot)}
+.sub{font-size:18px;color:var(--ink-2);max-width:46ch}
+.term{max-width:600px;background:var(--ink);border-radius:16px;overflow:hidden;box-shadow:0 40px 80px -30px rgba(20,19,15,.5);direction:ltr;text-align:left}
+.term .bar{display:flex;align-items:center;gap:6px;padding:10px 14px;background:#232219}
+.term .bar i{width:10px;height:10px;border-radius:50%;background:#6B675C}.term .bar i:first-child{background:var(--dot)}
+.term .bar span{margin-left:10px;font-size:12px;color:#A39F92;font-family:'JetBrains Mono',monospace}
+.term .out{padding:18px 20px;font-family:'JetBrains Mono',monospace;font-size:14px;line-height:1.9;color:#EDE8DC;overflow-wrap:anywhere}
+.term .ok{color:var(--mint)}.term .err{color:var(--dot)}.term .dim{color:#A39F92}
+.term a{color:#fff;text-underline-offset:4px}
+.term p{opacity:0;animation:pop .3s ease-out forwards}
+.term p:nth-child(2){animation-delay:.5s}.term p:nth-child(3){animation-delay:1s}.term p:nth-child(4){animation-delay:1.6s}.term p:nth-child(5){animation-delay:1.9s}.term p:nth-child(6){animation-delay:2.2s}.term p:nth-child(7){animation-delay:2.5s}.term p:nth-child(8){animation-delay:2.8s}
+.caret{animation:caret 1s steps(1) infinite}
+.acts .btn-ghost{color:var(--ink);border-color:rgba(20,19,15,.3)}.acts .btn-ghost:hover{background:var(--cream-2)}
+@media (prefers-reduced-motion:reduce){.term p{opacity:1}}
+</style>
+</head>
+<body>
+<main class="go">
+ <button class="lang corner" id="lang" type="button"><span class="en">عربي</span><span class="ar">English</span></button>
+ <a class="wordmark" href="/">wesolutions<span class="dot">.</span></a>
+ <p class="big" aria-label="404">4<span>0</span>4</p>
+ <h1><span class="en">This page isn't built yet<span class="dot">.</span></span><span class="ar">هذه الصفحة لم تُبنَ بعد<span class="dot">.</span></span></h1>
+ <p class="sub"><span class="en">We build software for a living, just not this page. Here's what does exist:</span><span class="ar">بناء البرمجيات عملنا، إلا هذه الصفحة. إليك ما هو موجود فعلًا:</span></p>
+ <div class="card term">
+  <div class="bar"><i></i><i></i><i></i><span>~/wesolutions.tech</span></div>
+  <div class="out">
+   <p><span class="ok">$</span> open <span id="path">/this-page</span></p>
+   <p class="err">✗ 404: no such page. We checked twice.</p>
+   <p><span class="ok">$</span> wesolutions suggest</p>
+   <p>→ <a href="/">the home page</a> <span class="dim"># start the journey here</span></p>
+   <p>→ <a href="https://wesales.wesolutions.tech">wesales</a> <span class="dim"># AI sales on your WhatsApp</span></p>
+   <p>→ <a href="https://clinic.wesolutions.tech">weClinicAI</a> <span class="dim"># bookings for your clinic</span></p>
+   <p>→ <a href="mailto:sales@wesolutions.tech?subject=Build%20me%20the%20page%20you%20don%27t%20have">sales@wesolutions.tech</a> <span class="dim"># want this page built? we can</span></p>
+   <p><span class="ok">$</span> <span class="caret">▍</span></p>
+  </div>
+ </div>
+ <div class="acts">
+  <a class="btn btn-ink" href="/"><span class="en">Back to the home page</span><span class="ar">العودة إلى الصفحة الرئيسية</span></a>
+  <a class="btn btn-ghost" href="mailto:sales@wesolutions.tech?subject=Build%20me%20the%20page%20you%20don%27t%20have"><span class="en">Build it for me</span><span class="ar">ابنوها لي</span></a>
+ </div>
+</main>
+<script src="/assets/lang.js?v=20261129"></script>
+<script>
+// the address the visitor typed, shown as plain text (never as HTML)
+var p = location.pathname || '/';
+try { p = decodeURIComponent(p); } catch (e) { /* a broken %-escape: show it as typed */ }
+document.getElementById('path').textContent = p.length > 48 ? p.slice(0, 45) + '…' : p;
+</script>
+</body>
+</html>
