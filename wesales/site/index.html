@@ -36,7 +36,7 @@
   --sans:"Alexandria","Cairo",system-ui,sans-serif; --display:"Bricolage Grotesque","Alexandria",system-ui,sans-serif;
 }
 * { box-sizing:border-box; }
-html { scroll-behavior:smooth; }
+html { scroll-behavior:smooth; scroll-padding-top:76px; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } *,*::before,*::after { animation:none !important; transition:none !important; } }
 body { margin:0; background:var(--surface); color:var(--ink); font:400 16px/1.7 var(--sans); -webkit-font-smoothing:antialiased; }
 a { color:inherit; }
@@ -86,13 +86,42 @@ h1 em, h2 em { font-style:normal; color:var(--ember-ink); }
 .proof svg { width:18px; height:18px; color:var(--leaf); }
 
 /* phone */
-.phone { width:340px; max-width:100%; margin-inline:auto; background:var(--night); border-radius:40px; padding:12px; box-shadow:0 30px 60px rgba(22,23,26,.22); }
-.screen { background:var(--chat-wall); border-radius:30px; overflow:hidden; }
-.chat-head { background:var(--surface-sunken); display:flex; align-items:center; gap:10px; padding:14px 16px; border-bottom:1px solid var(--line); }
+/* iPhone 18 Pro (dark gray): thin even bezel, the smaller Dynamic Island, side buttons, status bar and home bar */
+.phone { position:relative; width:340px; max-width:100%; margin-inline:auto; padding:11px; border-radius:58px;
+  background:linear-gradient(150deg,#5b5d63 0%,#2a2b2f 22%,#1d1e21 55%,#3d3f44 85%,#6a6c72 100%);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.18), inset 0 0 0 4px #111214, 0 40px 70px -20px rgba(22,23,26,.45), 0 12px 24px rgba(22,23,26,.18); }
+.phone::before, .phone::after { content:""; position:absolute; width:4px; border-radius:2px; background:linear-gradient(90deg,#2b2c30,#55575c); }
+.phone::before { inset-inline-start:-3px; top:118px; height:30px; box-shadow:0 52px 0 0 #3a3b40, 0 108px 0 0 #3a3b40; } /* action button, volume up, volume down */
+[dir="rtl"] .phone::before { inset-inline-start:auto; left:-3px; }
+.phone::after { right:-3px; top:180px; height:70px; } /* side button */
+.screen { position:relative; background:var(--chat-wall); border-radius:47px; overflow:hidden; box-shadow:0 0 0 2px #050506; }
+.status { direction:ltr; display:grid; grid-template-columns:1fr auto 1fr; align-items:center; height:46px; padding:0 26px 0 30px; background:var(--surface-sunken); font:600 14px/1 -apple-system,"SF Pro Text",system-ui,sans-serif; color:var(--ink); }
+.status .island { width:82px; height:25px; border-radius:20px; background:#050506; justify-self:center; }
+.status .sys { justify-self:end; display:flex; gap:5px; align-items:center; }
+.status .sys svg { height:11px; width:auto; }
+.home-bar { position:absolute; bottom:7px; left:50%; width:118px; height:5px; margin-left:-59px; border-radius:3px; background:rgba(22,23,26,.75); }
+.chat-head { background:var(--surface-sunken); display:flex; align-items:center; gap:10px; padding:6px 16px 12px; border-bottom:1px solid var(--line); }
 .avatar { width:36px; height:36px; border-radius:50%; background:var(--night); color:var(--ink-on-night); display:grid; place-items:center; font:800 15px/1 var(--display); }
 .chat-head b { display:block; font-size:14.5px; line-height:1.3; }
 .chat-head small { color:var(--leaf-ink); font-size:12px; }
-.chat { padding:14px 12px 18px; display:flex; flex-direction:column; gap:8px; min-height:430px; }
+.chat { padding:14px 12px 30px; display:flex; flex-direction:column; gap:8px; min-height:440px; transition:opacity .25s ease; }
+.chat.swap { opacity:0; }
+.chat.play .bubble, .chat.play .typing { opacity:0; animation:pop .35s ease forwards; }
+.chat.play .bubble:nth-child(2) { animation-delay:.7s; }
+.chat.play .bubble:nth-child(3) { animation-delay:1.6s; }
+.chat.play .bubble:nth-child(4) { animation-delay:2.4s; }
+.chat.play .typing { animation:pop .35s ease 3s forwards; }
+@keyframes pop { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
+
+/* industry switcher under the phone: real buttons, they change the chat */
+.demo { display:flex; flex-direction:column; align-items:center; gap:16px; }
+.scenes { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; }
+.scenes button { position:relative; overflow:hidden; font:500 13.5px/1 var(--sans); color:var(--ink-muted); background:var(--surface-raised); border:1px solid var(--line); border-radius:999px; height:34px; padding:0 14px; cursor:pointer; }
+.scenes button:hover { color:var(--ink); border-color:var(--line-strong); }
+.scenes button[aria-pressed="true"] { background:var(--night); border-color:var(--night); color:var(--ink-on-night); }
+.scenes button[aria-pressed="true"].run::after { content:""; position:absolute; inset-inline-start:0; bottom:0; height:2px; width:100%; background:var(--ember); transform-origin:left; animation:fill 7s linear forwards; }
+[dir="rtl"] .scenes button[aria-pressed="true"].run::after { transform-origin:right; }
+@keyframes fill { from { transform:scaleX(0); } to { transform:scaleX(1); } }
 .bubble { max-width:84%; padding:8px 11px 5px; border-radius:12px; font-size:14.5px; line-height:1.6; box-shadow:0 1px 1px rgba(22,23,26,.08); }
 .bubble time { display:block; text-align:end; font-size:10.5px; color:var(--ink-muted); }
 .in { background:var(--bubble-in); align-self:flex-start; border-start-start-radius:4px; }
@@ -135,7 +164,6 @@ h2 { font:700 40px/1.25 var(--sans); margin:0 0 14px; letter-spacing:-.005em; }
 
 .trades { display:flex; flex-wrap:wrap; gap:10px; }
 .trades span { background:var(--surface-raised); border:1px solid var(--line); border-radius:999px; padding:10px 18px; font-weight:500; }
-.trades span.on { background:var(--night); color:var(--ink-on-night); border-color:var(--night); }
 
 .night { background:var(--night); color:var(--ink-on-night); }
 .night .sub { color:var(--ink-on-night-muted); }
@@ -170,7 +198,118 @@ footer .brand-foot img { width:26px; height:26px; }
 footer a { color:var(--ink-muted); }
 footer .spacer { flex:1; }
 
+
+/* portal showcase */
+.win { background:var(--surface-raised); border:1px solid var(--line); border-radius:var(--r-lg); box-shadow:0 30px 60px -24px rgba(22,23,26,.28); overflow:hidden; }
+.win-bar { display:flex; align-items:center; gap:7px; height:40px; padding:0 16px; background:var(--surface-sunken); border-bottom:1px solid var(--line); direction:ltr; }
+.win-bar i { width:11px; height:11px; border-radius:50%; background:#d9d2c6; }
+.win-bar span { margin-inline-start:12px; font-size:12.5px; color:var(--ink-muted); }
+.pscreen { display:none; font-size:13.5px; line-height:1.55; }
+.pscreen.on { display:grid; }
+.pchats { grid-template-columns:250px minmax(0,1fr) 220px; min-height:440px; }
+.plist { border-inline-end:1px solid var(--line); padding:12px; display:flex; flex-direction:column; gap:6px; }
+.chips { display:flex; flex-wrap:wrap; gap:5px; margin-bottom:6px; }
+.chips span { font-size:11.5px; padding:4px 9px; border-radius:999px; background:var(--surface-sunken); color:var(--ink-muted); }
+.chips span.on { background:var(--night); color:var(--ink-on-night); }
+.prow { display:grid; grid-template-columns:34px minmax(0,1fr); gap:9px; padding:9px; border-radius:var(--r-sm); }
+.prow.on { background:var(--ember-soft); }
+.pav { width:34px; height:34px; border-radius:50%; background:var(--surface-sunken); display:grid; place-items:center; font-weight:700; font-size:13px; }
+.prow b { display:block; font-size:13.5px; line-height:1.3; }
+.prow small { display:block; color:var(--ink-muted); font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.tag { display:inline-block; font-size:10.5px; font-weight:600; padding:2px 7px; border-radius:999px; margin-top:4px; }
+.tag.bot { background:var(--leaf-soft); color:var(--leaf-ink); }
+.tag.paused { background:var(--ember-soft); color:var(--ember-ink); }
+.tag.quote { background:#e8eefc; color:#2c4a9a; }
+.tag.order { background:var(--night); color:var(--ink-on-night); }
+.pconv { display:flex; flex-direction:column; background:var(--chat-wall); }
+.pconv-head { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 14px; background:var(--surface-raised); border-bottom:1px solid var(--line); }
+.pconv-head b { font-size:14px; }
+.switch { display:inline-flex; align-items:center; gap:8px; font-size:12px; font-weight:600; color:var(--ember-ink); }
+.switch i { width:30px; height:17px; border-radius:999px; background:var(--line-strong); position:relative; }
+.switch i::after { content:""; position:absolute; top:2px; inset-inline-start:2px; width:13px; height:13px; border-radius:50%; background:#fff; }
+.pmsgs { flex:1; padding:14px; display:flex; flex-direction:column; gap:7px; }
+.pmsgs .bubble { font-size:13px; max-width:78%; }
+.sys-line { align-self:center; font-size:11.5px; color:var(--ink-muted); background:rgba(255,255,255,.7); padding:4px 10px; border-radius:999px; text-align:center; }
+.staff-tag { display:flex; align-items:center; gap:5px; font-size:11px; font-weight:600; color:var(--leaf-ink); margin-bottom:2px; }
+.preply { margin:0 12px 12px; background:var(--surface-raised); border:1px solid var(--line); border-radius:var(--r-md); padding:10px 12px; color:var(--ink-muted); font-size:12.5px; }
+.pside { border-inline-start:1px solid var(--line); padding:14px; display:flex; flex-direction:column; gap:12px; }
+.pside h4 { margin:0; font-size:14px; }
+.pside .kv { display:grid; grid-template-columns:1fr auto; gap:4px 8px; font-size:12.5px; color:var(--ink-muted); }
+.pside .kv b { color:var(--ink); }
+.note { background:#fff8e6; border:1px solid #f1e3b8; border-radius:var(--r-sm); padding:8px 10px; font-size:12.5px; }
+.note small { display:block; color:var(--leaf-ink); font-size:11px; margin-top:4px; }
+.sample { margin:10px 0 0; font-size:12.5px; color:var(--ink-muted); }
+.pcaps { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:26px 32px; margin-top:44px; }
+.pcaps h3 { font:700 17px/1.4 var(--sans); margin:0 0 6px; display:flex; gap:10px; align-items:center; }
+.pcaps h3::before { content:""; width:8px; height:8px; border-radius:50%; background:var(--ember); flex:none; }
+.pcaps p { margin:0; color:var(--ink-muted); font-size:15px; }
+.pmeta { margin-top:30px; display:flex; flex-wrap:wrap; gap:10px; }
+.pmeta span { font-size:14px; font-weight:500; padding:8px 14px; border-radius:999px; background:var(--surface-sunken); }
+
+/* dashboard showcase */
+.dbwin { background:var(--surface-raised); border:1px solid var(--line); border-radius:var(--r-lg); box-shadow:0 30px 60px -24px rgba(22,23,26,.28); overflow:hidden; }
+.db { padding:22px; display:flex; flex-direction:column; gap:16px; font-size:13.5px; }
+.db-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 16px; }
+.db-head h3 { margin:0; font:700 20px/1.3 var(--sans); }
+.db-head small { display:block; color:var(--ink-muted); font-size:12.5px; }
+.seg { display:inline-flex; background:var(--surface-sunken); border-radius:999px; padding:3px; gap:2px; }
+.seg span { font-size:12.5px; font-weight:600; padding:6px 13px; border-radius:999px; color:var(--ink-muted); }
+.seg span.on { background:var(--surface-raised); color:var(--ink); box-shadow:0 1px 2px rgba(22,23,26,.12); }
+.story { margin:0; font-size:15px; }
+.story b { color:var(--ember-ink); }
+.journey { border:1px solid var(--line); border-radius:var(--r-md); padding:18px; }
+.journey h4 { margin:0 0 14px; font-size:15px; }
+.stages { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; }
+.stage { position:relative; }
+.stage .sl { display:block; color:var(--ink-muted); font-size:12.5px; }
+.stage .sv { display:block; font:700 34px/1.15 var(--sans); margin:2px 0; }
+.stage .dl { font-size:12px; font-weight:600; color:var(--leaf-ink); }
+.stage .track { display:block; height:8px; border-radius:5px; background:var(--surface-sunken); margin-top:10px; overflow:hidden; }
+.stage .track i { display:block; height:100%; border-radius:5px; background:var(--ember); }
+.stage .conv { position:absolute; top:0; inset-inline-end:0; font-size:11.5px; font-weight:700; color:var(--ember-ink); background:var(--ember-soft); padding:2px 8px; border-radius:999px; }
+.kpis { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
+.kpi { background:var(--surface-sunken); border-radius:var(--r-md); padding:14px; display:flex; flex-direction:column; gap:3px; }
+.kpi .kl { color:var(--ink-muted); font-size:12.5px; }
+.kpi b { font:700 24px/1.25 var(--sans); white-space:nowrap; }
+.kpi b small { font-size:13px; font-weight:600; }
+.kpi .dl { font-size:12px; font-weight:600; color:var(--leaf-ink); }
+.kpi .kf { font-size:12px; color:var(--ink-muted); }
+.activity { border:1px solid var(--line); border-radius:var(--r-md); padding:16px 18px 12px; }
+.act-head { display:flex; flex-wrap:wrap; justify-content:space-between; gap:6px 14px; margin-bottom:8px; }
+.act-head h4 { margin:0; font-size:15px; }
+.legend { display:flex; gap:14px; font-size:12px; color:var(--ink-muted); align-items:center; }
+.legend i { display:inline-block; width:14px; height:3px; border-radius:2px; margin-inline-end:5px; vertical-align:middle; background:var(--ember); }
+.legend i.c2 { background:var(--ink-muted); }
+.peak { font-size:12px; font-weight:600; color:var(--ember-ink); }
+.chart { position:relative; height:190px; }
+.chart svg { position:absolute; inset:0; width:100%; height:100%; }
+.chart .grid { stroke:var(--line); stroke-width:1; vector-effect:non-scaling-stroke; }
+.chart .l1 { fill:none; stroke:var(--ember); stroke-width:2.5; vector-effect:non-scaling-stroke; stroke-linejoin:round; }
+.chart .l2 { fill:none; stroke:var(--ink-muted); stroke-width:1.5; stroke-dasharray:5 4; vector-effect:non-scaling-stroke; }
+.chart .area { fill:var(--ember); opacity:.12; }
+.chart .dot { position:absolute; width:12px; height:12px; margin:-6px 0 0 -6px; border-radius:50%; background:var(--ember); box-shadow:0 0 0 4px var(--ember-soft); }
+.axis { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); text-align:center; font-size:11.5px; color:var(--ink-muted); margin-top:6px; }
+.demand { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+.demand > div { border:1px solid var(--line); border-radius:var(--r-md); padding:14px; display:flex; flex-direction:column; gap:9px; }
+.demand h4 { margin:0; font-size:14px; }
+.demand h4.bad { color:var(--ember-ink); }
+.rk { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:2px 10px; font-size:12.5px; }
+.rk b { font-weight:600; text-align:end; white-space:nowrap; }
+.rk .bar { grid-column:1 / -1; height:5px; border-radius:3px; background:var(--surface-sunken); overflow:hidden; }
+.rk .bar i { display:block; height:100%; background:var(--ink); border-radius:3px; }
+.rk small { color:var(--ink-muted); }
+.flag { font-size:11px; font-weight:700; padding:1px 7px; border-radius:999px; background:var(--ember-soft); color:var(--ember-ink); margin-inline-start:6px; }
+.dcaps { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:24px 28px; margin-top:40px; }
+.dcaps h3 { font:700 17px/1.4 var(--sans); margin:0 0 6px; display:flex; gap:10px; align-items:center; }
+.dcaps h3::before { content:""; width:8px; height:8px; border-radius:50%; background:var(--ember); flex:none; }
+.dcaps p { margin:0; color:var(--ink-muted); font-size:15px; }
+
 @media (max-width: 960px) {
+  .pchats { grid-template-columns:220px minmax(0,1fr); }
+  .pside { display:none; }
+  .pcaps { grid-template-columns:1fr 1fr; }
+  .kpis, .dcaps { grid-template-columns:1fr 1fr; }
+  .demand { grid-template-columns:1fr; }
   .hero .wrap { grid-template-columns:1fr; gap:40px; }
   .feats, .steps, .pain { grid-template-columns:1fr 1fr; }
   nav.links { display:none; }
@@ -183,6 +322,16 @@ footer .spacer { flex:1; }
   .lead { font-size:17px; }
   section { padding:64px 0; }
   .feats, .steps, .pain, .rules { grid-template-columns:1fr; }
+  .pchats { grid-template-columns:minmax(0,1fr); min-height:0; }
+  .plist { display:none; }
+  .pcaps { grid-template-columns:1fr; }
+  .db { padding:16px; }
+  .stages { grid-template-columns:1fr 1fr; gap:18px 14px; }
+  .stage .sv { font-size:28px; }
+  .kpis { grid-template-columns:1fr; }
+  .dcaps { grid-template-columns:1fr; }
+  .axis span:nth-child(even) { visibility:hidden; }
+
   .top .cta-top { display:none; }
   .btn { width:100%; }
   .final .wrap { border-radius:20px; padding:48px 18px; }
@@ -201,6 +350,8 @@ footer .spacer { flex:1; }
     <nav class="links" aria-label="الأقسام" data-i18n-aria="navLabel">
       <a href="#how" data-i18n="navHow">إزاي بيشتغل</a>
       <a href="#features" data-i18n="navFeatures">المميزات</a>
+      <a href="#portal" data-i18n="navPortal">البوابة</a>
+      <a href="#dashboard" data-i18n="navDash">الأرقام</a>
       <a href="#who" data-i18n="navWho">لمين</a>
       <a href="#faq" data-i18n="navFaq">أسئلة</a>
     </nav>
@@ -231,22 +382,39 @@ footer .spacer { flex:1; }
         </div>
       </div>
 
+      <div class="demo">
       <div class="phone" aria-label="مثال محادثة" data-i18n-aria="phoneLabel" role="img">
         <div class="screen">
+          <div class="status" aria-hidden="true">
+            <time data-k="t1">23:12</time><span class="island"></span>
+            <span class="sys">
+              <svg viewBox="0 0 18 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="currentColor"/><rect x="5" y="5" width="3" height="6" rx="1" fill="currentColor"/><rect x="10" y="2.5" width="3" height="8.5" rx="1" fill="currentColor"/><rect x="15" y="0" width="3" height="11" rx="1" fill="currentColor"/></svg>
+              <svg viewBox="0 0 16 11"><path d="M8 10.6l2.3-2.4a3.3 3.3 0 0 0-4.6 0z M3.9 6.3a5.8 5.8 0 0 1 8.2 0l1.4-1.5a7.8 7.8 0 0 0-11 0z M1.4 3.8a9.4 9.4 0 0 1 13.2 0L16 2.3a11.4 11.4 0 0 0-16 0z" fill="currentColor"/></svg>
+              <svg viewBox="0 0 27 12"><rect x=".5" y=".5" width="23" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="17" height="8" rx="2" fill="currentColor"/><path d="M25 4v4a2 2 0 0 0 0-4z" fill="currentColor" opacity=".45"/></svg>
+            </span>
+          </div>
           <div class="chat-head">
             <div class="avatar"><img src="/logo-on-dark.svg" alt="" width="24" height="24"></div>
             <div><b data-i18n="chatName">شركتك · المبيعات</b><small data-i18n="chatOnline">متصل الآن</small></div>
           </div>
           <div class="chat" dir="rtl">
-            <div class="bubble in"><span data-i18n="c1">مساء الخير، عندكم MDF ألماني 18 مم؟ محتاج 20 لوح</span><time>11:42</time></div>
-            <div class="bubble out"><div class="ai-tag" data-i18n="aiTag">رد آلي</div><span data-i18n="c2">مساء النور يفندم، أيوه متاح. سعر اللوح 1,260 ج.م (سعر مبدئي). أعملك عرض سعر بالـ 20 لوح؟</span><time>11:42</time></div>
-            <div class="bubble in"><span data-i18n="c3">تمام، وضيف شريط حرف نفس اللون 100 متر</span><time>11:43</time></div>
+            <div class="bubble in"><span data-k="c1">مساء الخير، عندكم شاحن سامسونج 25 وات أصلي؟ محتاج 30</span><time data-k="t1">23:12</time></div>
+            <div class="bubble out"><div class="ai-tag" data-i18n="aiTag">رد آلي</div><span data-k="c2">مساء النور يفندم، أيوه متاح. سعر القطعة 350 ج.م (سعر مبدئي). أعملك عرض سعر بالـ 30؟</span><time data-k="t1">23:12</time></div>
+            <div class="bubble in"><span data-k="c3">تمام، وضيف 30 كابل Type-C متر ونص</span><time data-k="t2">23:13</time></div>
             <div class="bubble out"><div class="ai-tag" data-i18n="aiTag">رد آلي</div>
-              <div class="pdf"><div class="ic">PDF</div><div><b data-i18n="pdfName">عرض سعر #1048</b><small data-i18n="pdfLines">2 بند · 26,860 ج.م</small></div></div>
-              <span data-i18n="c4">ده عرض السعر يفندم. فريق المبيعات هيكلمك يأكد الطلب والتوصيل.</span><time>11:43</time></div>
+              <div class="pdf"><div class="ic">PDF</div><div><b data-k="pdfName">عرض سعر #1048</b><small data-k="pdfLines">2 بند · 14,100 ج.م</small></div></div>
+              <span data-k="c4">ده عرض السعر يفندم. فريق المبيعات هيكلمك يأكد الطلب والتوصيل.</span><time data-k="t2">23:13</time></div>
             <div class="typing" aria-hidden="true"><i></i><i></i><i></i></div>
           </div>
+          <div class="home-bar" aria-hidden="true"></div>
         </div>
+      </div>
+      <div class="scenes" role="group" aria-label="أمثلة من مجالات مختلفة" data-i18n-aria="scenesLabel" hidden>
+        <button type="button" data-scene="0" aria-pressed="true" data-i18n="sc0">إلكترونيات</button>
+        <button type="button" data-scene="1" aria-pressed="false" data-i18n="sc1">مواد بناء</button>
+        <button type="button" data-scene="2" aria-pressed="false" data-i18n="sc2">قطع غيار</button>
+        <button type="button" data-scene="3" aria-pressed="false" data-i18n="sc3">تجميل</button>
+      </div>
       </div>
     </div>
   </section>
@@ -259,7 +427,7 @@ footer .spacer { flex:1; }
       <div class="pain">
         <div><b data-i18n="pain1n">11 بالليل</b><p data-i18n="pain1">العميل بيسأل بعد ما الفريق يروّح. البوت بيرد فوراً بالسعر والمتاح.</p></div>
         <div><b data-i18n="pain2n">50 شات مرة واحدة</b><p data-i18n="pain2">وقت الذروة كل العملاء بياخدوا رد في نفس الدقيقة، مش بالدور.</p></div>
-        <div><b data-i18n="pain3n">«ضهر حية»</b><p data-i18n="pain3">العميل بيكتب أسماء السوق والأكواد بطريقته. البوت بيفهمها زي البيّاع القديم.</p></div>
+        <div><b data-i18n="pain3n">«a120 الكبير»</b><p data-i18n="pain3">العميل بيكتب أسماء السوق والأكواد بطريقته. البوت بيفهمها زي البيّاع القديم.</p></div>
       </div>
     </div>
   </section>
@@ -286,7 +454,7 @@ footer .spacer { flex:1; }
         <div class="feat">
           <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8M8 13h5"/></svg></div>
           <h3 data-i18n="f1h">بيفهم لهجة السوق</h3><p data-i18n="f1">الأسماء الدارجة والأكواد المكتوبة غلط، وكل شركة بتعلّمه مصطلحاتها من صفحة المعرفة.</p>
-          <div class="ex"><div class="bubble in" data-i18n="f1a">عايز 5 ضهر حية</div><div class="bubble out" data-i18n="f1b">تقصد فاصل أرضيات خشب M91؟ متاح يفندم.</div></div>
+          <div class="ex"><div class="bubble in" data-i18n="f1a">عندكم a120 الكبير؟ عايز 5</div><div class="bubble out" data-i18n="f1b">تقصد كود A-120 مقاس كبير؟ متاح يفندم.</div></div>
         </div>
         <div class="feat">
           <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l8-4 8 4v10l-8 4-8-4z"/><path d="M4 7l8 4 8-4M12 11v10"/></svg></div>
@@ -294,7 +462,7 @@ footer .spacer { flex:1; }
         </div>
         <div class="feat">
           <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></svg></div>
-          <h3 data-i18n="f3h">عرض سعر PDF في الشات</h3><p data-i18n="f3">بالبنود والكميات والخدمات (تقطيع، تشريط…) باسم شركتك، في ثواني.</p>
+          <h3 data-i18n="f3h">عرض سعر PDF في الشات</h3><p data-i18n="f3">بالبنود والكميات والخدمات (توصيل، تركيب، تغليف…) باسم شركتك، في ثواني.</p>
         </div>
         <div class="feat">
           <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg></div>
@@ -305,9 +473,141 @@ footer .spacer { flex:1; }
           <h3 data-i18n="f5h">بيسلّم للبشر في الوقت الصح</h3><p data-i18n="f5">التوصيل، الخصومات، والطلبات الكبيرة بتروح لفريقك بتنبيه. ولو موظف رد من الموبايل، البوت بيسكت.</p>
         </div>
         <div class="feat">
-          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v16"/></svg></div>
-          <h3 data-i18n="f6h">بوابة لفريقك</h3><p data-i18n="f6">الشاتات، العملاء، الأصناف، المخزون، أرقام الواتساب والمعرفة، بالعربي والإنجليزي، على الموبايل والكمبيوتر.</p>
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="9" height="15" rx="2"/><rect x="12" y="3" width="9" height="15" rx="2"/><path d="M7 18h1M16 15h1"/></svg></div>
+          <h3 data-i18n="f6h">أكتر من رقم واتساب</h3><p data-i18n="f6">المعرض، الفروع، والمبيعات: كل رقم بيرد بنفس البوت ونفس المخزون، وتربط رقم جديد من البوابة.</p>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="portal" aria-labelledby="portal-h">
+    <div class="wrap">
+      <p class="kicker" data-i18n="portalKicker">البوابة</p>
+      <h2 id="portal-h" data-i18n-html="portalH">كل اللي البوت بيعمله <em>قدام عينك</em></h2>
+      <p class="sub" data-i18n="portalSub">بوابة لفريقك على الموبايل والكمبيوتر: تتابع كل محادثة، تدخل في أي لحظة، وتعرف كام عميل سأل وكام اشترى.</p>
+
+      <div class="win" role="img" aria-label="مثال من بوابة وي سيلز" data-i18n-aria="portalLabel">
+        <div class="win-bar"><i></i><i></i><i></i><span data-i18n="winTitle">wesales · بوابة الفريق</span></div>
+
+        <div class="pscreen pchats on">
+          <div class="plist">
+            <div class="chips"><span class="on" data-i18n="chAll">الكل</span><span data-i18n="chPaused">البوت متوقف</span><span data-i18n="chQuote">عرض سعر مفتوح</span><span data-i18n="chOrders">طلبات مؤكدة</span></div>
+            <div class="prow on"><div class="pav" data-i18n="av1">أ</div><div><b data-i18n="l1n">أحمد سمير</b><small data-i18n="l1m">أكيد يا أستاذ أحمد، هبعتلك عرض بالـ 100</small><span class="tag paused" data-i18n="tPaused">البوت متوقف</span></div></div>
+            <div class="prow"><div class="pav" data-i18n="av2">ن</div><div><b data-i18n="l2n">مؤسسة النور</b><small data-i18n="l2m">ده عرض السعر يفندم</small><span class="tag quote" data-i18n="tQuote">عرض سعر مفتوح</span></div></div>
+            <div class="prow"><div class="pav" data-i18n="av3">م</div><div><b data-i18n="l3n">محمد علي</b><small data-i18n="l3m">رسالة صوتية</small><span class="tag bot" data-i18n="tBot">البوت بيرد</span></div></div>
+            <div class="prow"><div class="pav" data-i18n="av4">ه</div><div><b data-i18n="l4n">هبة خالد</b><small data-i18n="l4m">تمام، مستنية التوصيل</small><span class="tag order" data-i18n="tOrder">طلب مؤكد</span></div></div>
+          </div>
+          <div class="pconv">
+            <div class="pconv-head"><b data-i18n="l1n">أحمد سمير</b><span class="switch"><i></i><span data-i18n="swPaused">البوت متوقف · تشغيل</span></span></div>
+            <div class="pmsgs">
+              <div class="bubble in" data-i18n="pm1">عندكم شاحن 25 وات؟ محتاج 30</div>
+              <div class="bubble out"><div class="ai-tag" data-i18n="tagBot">البوت</div><span data-i18n="pm2">أيوه متاح يفندم، وده عرض السعر #1048 بـ 14,100 ج.م</span></div>
+              <div class="bubble in" data-i18n="pm3">لو خدت 100 فيه خصم؟</div>
+              <div class="sys-line" data-i18n="pm4">طلب خصم: اتبعت تنبيه لفريق المبيعات</div>
+              <div class="bubble out"><div class="staff-tag" data-i18n="tagStaff">سارة · المبيعات</div><span data-i18n="pm5">أكيد يا أستاذ أحمد، هبعتلك عرض بالـ 100 حالاً</span></div>
+              <div class="sys-line" data-i18n="pm6">أُوقف البوت على هذه المحادثة.</div>
+            </div>
+            <div class="preply" data-i18n="pReply">اكتب ردك… الرد من هنا يوقف البوت على هذه المحادثة</div>
+          </div>
+          <div class="pside">
+            <h4 data-i18n="l1n">أحمد سمير</h4>
+            <div class="kv"><span data-i18n="kQuotes">عروض الأسعار</span><b>3</b><span data-i18n="kOrders">الطلبات المؤكدة</span><b>1</b><span data-i18n="kLang">اللغة</span><b data-i18n="kLangV">عربي</b></div>
+            <div class="note"><span data-i18n="noteT">بيفضّل التوصيل الصبح، ومحله في مدينة نصر.</span><small data-i18n="noteS">حُفظت الملاحظة، والبوت يراها.</small></div>
+          </div>
+        </div>
+
+      </div>
+      <p class="sample" data-i18n="sample">الأسماء والأرقام في الشاشة للتوضيح.</p>
+
+      <div class="pcaps">
+        <div><h3 data-i18n="pc1h">كل المحادثات لايف</h3><p data-i18n="pc1">تتابع كل شات، وتفلتر اللي محتاج تدخّل: البوت متوقف، عرض سعر مفتوح، طلب مؤكد.</p></div>
+        <div><h3 data-i18n="pc2h">تدخل في أي لحظة</h3><p data-i18n="pc2">ترد من البوابة أو من موبايلك، والبوت بيقف على المحادثة دي لحد ما تشغّله تاني.</p></div>
+        <div><h3 data-i18n="pc3h">ملف لكل عميل</h3><p data-i18n="pc3">بياناته وعروضه وطلباته، وملاحظات فريقك اللي البوت بيقراها ويتصرف على أساسها.</p></div>
+        <div><h3 data-i18n="pc4h">رسايلك الجاهزة</h3><p data-i18n="pc4">نصوص الترحيب والمتابعة والرسائل الجاهزة بتكتبها وتعدّلها بنفسك من الإعدادات.</p></div>
+        <div><h3 data-i18n="pc5h">أصنافك ومعرفتك</h3><p data-i18n="pc5">الأصناف وصورها، المخزون اليومي، الكتالوجات، ومعلومات المنتجات اللي البوت بيرد بيها.</p></div>
+        <div><h3 data-i18n="pc6h">فريقك وصلاحياته</h3><p data-i18n="pc6">حساب لكل موظف بصلاحياته ورقمه السري، ومراجعة لردود البوت أول بأول.</p></div>
+      </div>
+      <div class="pmeta"><span data-i18n="pm_lang">عربي وإنجليزي</span><span data-i18n="pm_theme">فاتح وداكن</span><span data-i18n="pm_dev">موبايل وكمبيوتر</span></div>
+    </div>
+  </section>
+
+  <section id="dashboard" class="band" aria-labelledby="dash-h">
+    <div class="wrap">
+      <p class="kicker" data-i18n="dashKicker">لوحة التحكم</p>
+      <h2 id="dash-h" data-i18n-html="dashH">اعرف بالأرقام <em>البوت بيبيع قد إيه</em></h2>
+      <p class="sub" data-i18n="dashSub">اليوم، الأسبوع، الشهر أو أي فترة تختارها: مين كلّم البوت، مين خد عرض سعر، مين اشترى، وكام جنيه دخل، مقارنةً بالفترة اللي فاتت. وبتتحدّث كل دقيقة.</p>
+
+      <div class="dbwin" role="img" aria-label="مثال من لوحة تحكم وي سيلز" data-i18n-aria="dashLabel">
+        <div class="win-bar"><i></i><i></i><i></i><span data-i18n="winTitle">wesales · بوابة الفريق</span></div>
+        <div class="db">
+          <div class="db-head">
+            <div><h3 data-i18n="dbTitle">لوحة التحكم</h3><small data-i18n="dbCompare">هذا الأسبوع · مقارنةً بالأسبوع الماضي حتى اليوم نفسه</small></div>
+            <div class="seg"><span data-i18n="dToday">اليوم</span><span class="on" data-i18n="dWeek">هذا الأسبوع</span><span data-i18n="dMonth">هذا الشهر</span><span data-i18n="dCustom">فترة تختارها</span></div>
+          </div>
+          <p class="story" data-i18n-html="dbStory">أكّد <b>10%</b> من العملاء طلبًا، من أصل 214 تواصلوا مع البوت.</p>
+
+          <div class="journey">
+            <h4 data-i18n="dbJourney">رحلة العميل</h4>
+            <ol class="stages">
+              <li class="stage"><span class="sl" data-i18n="f_talk">تواصلوا مع البوت</span><b class="sv">214</b><span class="dl">▲ 12%</span><span class="track"><i style="width:100%"></i></span></li>
+              <li class="stage"><span class="conv">79%</span><span class="sl" data-i18n="f_ask">سألوا عن منتجات</span><b class="sv">168</b><span class="dl">▲ 9%</span><span class="track"><i style="width:79%"></i></span></li>
+              <li class="stage"><span class="conv">43%</span><span class="sl" data-i18n="f_quote">حصلوا على عرض سعر</span><b class="sv">73</b><span class="dl">▲ 15%</span><span class="track"><i style="width:34%"></i></span></li>
+              <li class="stage"><span class="conv">29%</span><span class="sl" data-i18n="f_order">أكّدوا الطلب</span><b class="sv">21</b><span class="dl">▲ 5%</span><span class="track"><i style="width:10%"></i></span></li>
+            </ol>
+          </div>
+
+          <div class="kpis">
+            <div class="kpi"><span class="kl" data-i18n="k1l">قيمة الطلبات المؤكدة</span><b>96,300 <small data-i18n="egp">ج.م</small></b><span class="dl">▲ 18%</span><span class="kf" data-i18n="k1f">21 طلب</span></div>
+            <div class="kpi"><span class="kl" data-i18n="k2l">عروض بانتظار التأكيد الآن</span><b>184,500 <small data-i18n="egp">ج.م</small></b><span class="kf" data-i18n="k2f">9 عروض مفتوحة</span></div>
+            <div class="kpi"><span class="kl" data-i18n="k3l">أنهى البوت خدمتهم بالكامل</span><b>71%</b><span class="kf" data-i18n="k3f">152 عميل دون موظف · 62 حُوِّلوا للمبيعات</span></div>
+            <div class="kpi"><span class="kl" data-i18n="k4l">خارج أوقات العمل</span><b>38%</b><span class="kf" data-i18n="k4f">1,140 رسالة ردّ عليها البوت والمحل مقفول</span></div>
+          </div>
+
+          <div class="activity">
+            <div class="act-head">
+              <h4 data-i18n="actH">الحركة في كل يوم</h4>
+              <span class="legend"><span><i></i><span data-i18n="lgC">العملاء</span></span><span><i class="c2"></i><span data-i18n="lgM">الرسائل</span></span></span>
+              <span class="peak" data-i18n="peak">أكثر الأوقات ازدحامًا: الأربعاء</span>
+            </div>
+            <div class="chart" dir="ltr">
+              <svg viewBox="0 0 700 200" preserveAspectRatio="none" aria-hidden="true">
+                <line class="grid" x1="0" x2="700" y1="50" y2="50"/><line class="grid" x1="0" x2="700" y1="100" y2="100"/><line class="grid" x1="0" x2="700" y1="150" y2="150"/>
+                <path class="area" d="M50,82.5 L150,63.8 L250,71.3 L350,48.8 L450,37.5 L550,56.3 L650,97.5 L650,200 L50,200 Z"/>
+                <path class="l2" d="M50,120.3 L150,107.5 L250,114.8 L350,102 L450,94.7 L550,105.7 L650,135"/>
+                <path class="l1" d="M50,82.5 L150,63.8 L250,71.3 L350,48.8 L450,37.5 L550,56.3 L650,97.5"/>
+              </svg>
+              <span class="dot" style="left:64.3%;top:18.75%"></span>
+            </div>
+            <div class="axis" dir="ltr"><span data-i18n="dy1">السبت</span><span data-i18n="dy2">الأحد</span><span data-i18n="dy3">الإثنين</span><span data-i18n="dy4">الثلاثاء</span><span data-i18n="dy5">الأربعاء</span><span data-i18n="dy6">الخميس</span><span data-i18n="dy7">الجمعة</span></div>
+          </div>
+
+          <div class="demand">
+            <div><h4 data-i18n="dm1h">المنتجات الأكثر طلبًا</h4>
+              <div class="rk"><span data-i18n="pr1">شاحن سامسونج 25 وات</span><b>64</b><span class="bar"><i style="width:100%"></i></span></div>
+              <div class="rk"><span data-i18n="pr2">أسمنت بورتلاندي</span><b>41</b><span class="bar"><i style="width:64%"></i></span></div>
+              <div class="rk"><span data-i18n="pr3">تيل فرامل لانسر 2015</span><b>33</b><span class="bar"><i style="width:52%"></i></span></div>
+              <div class="rk"><span data-i18n="pr4">كريم مرطب 200 مل</span><b>27</b><span class="bar"><i style="width:42%"></i></span></div>
+            </div>
+            <div><h4 class="bad" data-i18n="dm2h">طلب ضائع: الكمية غير كافية</h4>
+              <div class="rk"><span><span data-i18n="pr5">كابل Type-C 2 متر</span><span class="flag" data-i18n="sold">نفد</span></span><b data-i18n="pr5n">18 مرة</b></div>
+              <div class="rk"><span><span data-i18n="pr6">جبس 25 كجم</span><span class="flag" data-i18n="short">نقص جزئي</span></span><b data-i18n="pr6n">7 مرات</b></div>
+              <div class="rk"><small data-i18n="dm2f">عملاء طلبوا ومالقوش الكمية</small></div>
+            </div>
+            <div><h4 class="bad" data-i18n="dm3h">طُلب وغير موجود لدينا</h4>
+              <div class="rk"><span data-i18n="pr7">سماعات بلوتوث</span><b data-i18n="pr7n">12 مرة</b></div>
+              <div class="rk"><span data-i18n="pr8">بلاط بورسلين 60×120</span><b data-i18n="pr8n">5 مرات</b></div>
+              <div class="rk"><small data-i18n="dm3f">أصناف ممكن تضيفها لكتالوجك</small></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="sample" data-i18n="dbSample">الأرقام في الشاشة للتوضيح، ولوحتك بتعرض أرقام شركتك الحقيقية.</p>
+
+      <div class="dcaps">
+        <div><h3 data-i18n="dc1h">رحلة العميل كاملة</h3><p data-i18n="dc1">من أول رسالة لحد الطلب المؤكد، ونسبة اللي بيكمّلوا من كل خطوة للي بعدها.</p></div>
+        <div><h3 data-i18n="dc2h">الفلوس اللي دخلت واللي مستنية</h3><p data-i18n="dc2">قيمة الطلبات المؤكدة، والعروض اللي مستنية تأكيد دلوقتي عشان فريقك يتابعها.</p></div>
+        <div><h3 data-i18n="dc3h">البوت شايل قد إيه</h3><p data-i18n="dc3">كام عميل خلّص معاه البوت لوحده، وكام رسالة رد عليها والمحل مقفول.</p></div>
+        <div><h3 data-i18n="dc4h">اللي الناس عايزاه ومش عندك</h3><p data-i18n="dc4">الأصناف اللي اتطلبت وخلصت أو مش عندك أصلًا، عشان تجيبها قبل ما المنافس يبيعها.</p></div>
       </div>
     </div>
   </section>
@@ -318,8 +618,9 @@ footer .spacer { flex:1; }
       <h2 id="who-h" data-i18n="whoH">لأي تاجر أو موزّع عنده كتالوج</h2>
       <p class="sub" data-i18n="whoSub">لو عملاءك بيسألوا على الواتساب «عندكم…؟ بكام؟ متاح كام؟»، وي سيلز معمول لك.</p>
       <div class="trades">
-        <span class="on" data-i18n="t1">أخشاب وألواح</span><span data-i18n="t2">مواد بناء</span><span data-i18n="t3">دهانات</span><span data-i18n="t4">سيراميك وأدوات صحية</span>
-        <span data-i18n="t5">كهرباء وإضاءة</span><span data-i18n="t6">قطع غيار</span><span data-i18n="t7">أثاث ومطابخ</span><span data-i18n="t8">إكسسوارات وخردوات</span>
+        <span data-i18n="t1">إلكترونيات وموبايلات</span><span data-i18n="t2">مواد بناء</span><span data-i18n="t3">قطع غيار</span><span data-i18n="t4">تجميل وعناية</span>
+        <span data-i18n="t5">أدوات منزلية</span><span data-i18n="t6">ملابس وأحذية</span><span data-i18n="t7">كهرباء وإضاءة</span><span data-i18n="t8">أخشاب وألواح</span>
+        <span data-i18n="t9">دهانات</span><span data-i18n="t10">سيراميك وأدوات صحية</span><span data-i18n="t11">أثاث ومطابخ</span><span data-i18n="t12">إكسسوارات وخردوات</span>
       </div>
     </div>
   </section>
@@ -383,36 +684,71 @@ var WA_NUMBER = "201557115575";
 var T = {
   en: {
     title: "WeSales | An AI sales team inside your company's WhatsApp",
-    skip: "Skip to content", navLabel: "Sections", navHow: "How it works", navFeatures: "Features", navWho: "Who it's for", navFaq: "FAQ",
+    skip: "Skip to content", navLabel: "Sections", navHow: "How it works", navFeatures: "Features", navPortal: "Portal", navDash: "Numbers", navWho: "Who it's for", navFaq: "FAQ",
     ctaDemoShort: "Book a demo", eyebrow: "Never lose a customer to a late reply",
     h1: "An AI sales team<br>inside your company's <em>WhatsApp</em>",
     lead: "WeSales answers your customers in their own dialect, 24/7: it finds the item, tells price and stock, sends the PDF quote, and hands the order to your sales team.",
     ctaDemo: "Book a free demo on WhatsApp", ctaHow: "See how it works", ctaTalk: "I have a question",
     proof1: "Live with a wood & panels distributor in Egypt", proof2: "Searches 5,000+ items in every reply", proof3: "Egyptian Arabic and English",
     phoneLabel: "Example chat", chatName: "Your company · Sales", chatOnline: "online",
-    c1: "Good evening, do you have German MDF 18 mm? I need 20 sheets",
-    aiTag: "Auto-reply", c2: "Good evening! Yes, it's in stock. 1,260 EGP per sheet (indicative). Shall I make you a quote for 20 sheets?",
-    c3: "OK, and add 100 m of matching edge band", pdfName: "Quote #1048", pdfLines: "2 lines · 26,860 EGP",
-    c4: "Here's your quote. Our sales team will call you to confirm the order and delivery.",
+    aiTag: "Auto-reply", scenesLabel: "Examples from different trades",
+    sc0: "Electronics", sc1: "Building materials", sc2: "Spare parts", sc3: "Cosmetics",
     painKicker: "The problem", painH: "Every message left waiting = <em>a lost sale</em>",
     painSub: "Customers message several shops at once. The first to answer with a price wins the order.",
     pain1n: "11 pm", pain1: "Customers ask after your team has gone home. The bot answers at once with price and stock.",
     pain2n: "50 chats at once", pain2: "At rush hour every customer gets an answer in the same minute, not in a queue.",
-    pain3n: "Market slang", pain3: "Customers type market slang and codes their own way. The bot understands them like your best salesman.",
+    pain3n: "“a120 the big one”", pain3: "Customers type market slang and codes their own way. The bot understands them like your best salesman.",
     howKicker: "How it works", howH: "Three steps to start", howSub: "We set everything up with you, plus a test week with your staff before it talks to any customer.",
     s1h: "Connect your WhatsApp number", s1: "Your current number by QR, or official WhatsApp (Meta API). Add more numbers: showroom, branch, sales.",
     s2h: "Upload items and stock", s2: "Your item sheet once, and the stock file every day from the portal. The bot never makes up a price or a quantity.",
     s3h: "The bot answers and sells", s3: "It answers and quotes; big orders, delivery and discounts go to your sales team with an instant alert.",
     featKicker: "Features", featH: "Works like your best salesman", featSub: "Every feature here was built from real chats with real customers.",
     f1h: "Speaks the market's language", f1: "Slang names and mistyped codes. Each company teaches it its own terms on the knowledge page.",
-    f1a: "Is F461ST10EEGER available?", f1b: "Do you mean colour F461 (Egger, 18 mm)? It's in stock.",
+    f1a: "Got a120 the big one? I need 5", f1b: "Do you mean code A-120, large size? It's in stock.",
     f2h: "Price and stock from your inventory", f2: "From the stock file you upload daily. Out of stock is said as “not available right now”; it never offers something you don't have.",
-    f3h: "PDF quote in the chat", f3: "Lines, quantities and services (cutting, edge banding…) in your company's name, in seconds.",
+    f3h: "PDF quote in the chat", f3: "Lines, quantities and services (delivery, installation, packing…) in your company's name, in seconds.",
     f4h: "Reads photos and voice notes", f4: "A handwritten order sheet or a voice message becomes quote lines; it asks about what isn't clear.",
     f5h: "Hands over to people at the right time", f5: "Delivery, discounts and big orders go to your team with an alert. When staff reply from the phone, the bot steps back.",
-    f6h: "A portal for your team", f6: "Chats, customers, items, stock, WhatsApp numbers and knowledge, in Arabic and English, on phone and desktop.",
+    f6h: "More than one WhatsApp number", f6: "Showroom, branches and sales: every number answers with the same bot and the same stock, and you link a new one from the portal.",
+    portalKicker: "The portal", portalH: "Everything the bot does, <em>right in front of you</em>",
+    portalSub: "A portal for your team on phone and desktop: follow every chat, step in at any moment, and see how many customers asked and how many bought.",
+    portalLabel: "Example from the WeSales portal", winTitle: "wesales · team portal",
+    chAll: "All", chPaused: "Bot paused", chQuote: "Open quote", chOrders: "Orders",
+    l1n: "Ahmed Samir", l1m: "Sure, Mr Ahmed, I'll send you a quote for 100", l2n: "Al Nour Trading", l2m: "Here's your quote", l3n: "Mohamed Ali", l3m: "Voice message", l4n: "Heba Khaled", l4m: "OK, waiting for delivery",
+    tPaused: "Bot paused", tQuote: "Open quote", tBot: "Bot answering", tOrder: "Confirmed order", swPaused: "Bot paused · resume",
+    pm1: "Do you have the 25 W charger? I need 30", tagBot: "Bot", pm2: "Yes, it's in stock. Here's quote #1048 for 14,100 EGP",
+    pm3: "Any discount if I take 100?", pm4: "Discount request: the sales team was alerted", tagStaff: "Sara · Sales",
+    pm5: "Sure, Mr Ahmed, I'll send you a quote for 100 right away", pm6: "The bot is paused on this chat.", pReply: "Type your reply… a reply from here pauses the bot on this chat",
+    av1: "A", av2: "N", av3: "M", av4: "H", kQuotes: "Quotes", kOrders: "Confirmed orders", kLang: "Language", kLangV: "Arabic",
+    noteT: "Prefers morning delivery; his shop is in Nasr City.", noteS: "Note saved; the bot can see it.",
+    dashKicker: "Dashboard", dashH: "See in numbers <em>how much the bot sells</em>",
+    dashSub: "Today, this week, this month or any range you pick: who talked to the bot, who got a quote, who bought and how much came in, compared with the period before. It refreshes every minute.",
+    dashLabel: "Example from the WeSales dashboard", dbTitle: "Dashboard", dbCompare: "This week · compared with last week up to the same day",
+    dToday: "Today", dWeek: "This week", dMonth: "This month", dCustom: "Pick dates",
+    dbStory: "<b>10%</b> of customers confirmed an order, out of 214 who talked to the bot.", dbJourney: "Customer journey",
+    f_talk: "Talked to the bot", f_ask: "Asked about products", f_quote: "Got a quote", f_order: "Confirmed an order",
+    k1l: "Value of confirmed orders", egp: "EGP", k1f: "21 orders", k2l: "Quotes waiting now", k2f: "9 open quotes",
+    k3l: "Served by the bot alone", k3f: "152 customers without staff · 62 handed to sales", k4l: "Outside working hours", k4f: "1,140 messages answered while the shop was closed",
+    actH: "Activity by day", lgC: "Customers", lgM: "Messages", peak: "Busiest: Wednesday",
+    dy1: "Sat", dy2: "Sun", dy3: "Mon", dy4: "Tue", dy5: "Wed", dy6: "Thu", dy7: "Fri",
+    dm1h: "Most asked for", pr1: "Samsung 25 W charger", pr2: "Portland cement", pr3: "Lancer 2015 brake pads", pr4: "Moisturising cream 200 ml",
+    dm2h: "Lost demand: not enough stock", pr5: "USB-C cable 2 m", sold: "sold out", pr5n: "18 times", pr6: "Gypsum 25 kg", short: "partly short", pr6n: "7 times", dm2f: "Customers who asked and didn't find the quantity",
+    dm3h: "Asked for, not carried", pr7: "Bluetooth earbuds", pr7n: "12 times", pr8: "Porcelain tiles 60×120", pr8n: "5 times", dm3f: "Items you could add to your catalogue",
+    dbSample: "The numbers on the screen are examples; your dashboard shows your company's real numbers.",
+    dc1h: "The whole customer journey", dc1: "From the first message to the confirmed order, and how many move on from each step to the next.",
+    dc2h: "Money in, and money waiting", dc2: "The value of confirmed orders, and the quotes waiting for confirmation right now so your team can follow up.",
+    dc3h: "How much the bot carries", dc3: "How many customers the bot served on its own, and how many messages it answered while the shop was closed.",
+    dc4h: "What people want and you don't have", dc4: "Items that were asked for and ran out or that you don't carry, so you stock them before a competitor sells them.",
+    sample: "The names and numbers on the screen are examples.",
+    pc1h: "Every chat, live", pc1: "Follow every chat and filter the ones that need you: bot paused, open quote, confirmed order.",
+    pc2h: "Step in at any moment", pc2: "Reply from the portal or your phone, and the bot steps back on that chat until you turn it on again.",
+    pc3h: "A file for every customer", pc3: "Their details, quotes and orders, plus your team's notes, which the bot reads and acts on.",
+    pc4h: "Your ready-made messages", pc4: "Greetings, follow-ups and ready-made replies that you write and edit yourself in the settings.",
+    pc5h: "Your items and knowledge", pc5: "Items and their pictures, the daily stock, catalogs, and the product facts the bot answers with.",
+    pc6h: "Your team and their rights", pc6: "An account for each employee with their own rights and PIN, and a review of the bot's replies as they happen.",
+    pm_lang: "Arabic and English", pm_theme: "Light and dark", pm_dev: "Phone and desktop",
     whoKicker: "Who it's for", whoH: "Any trader or distributor with a catalogue", whoSub: "If your customers ask on WhatsApp “do you have…? how much? how many in stock?”, WeSales is made for you.",
-    t1: "Wood & panels", t2: "Building materials", t3: "Paint", t4: "Ceramics & sanitary ware", t5: "Electrical & lighting", t6: "Spare parts", t7: "Furniture & kitchens", t8: "Hardware & accessories",
+    t1: "Electronics & phones", t2: "Building materials", t3: "Spare parts", t4: "Cosmetics & personal care", t5: "Home goods", t6: "Clothing & shoes", t7: "Electrical & lighting", t8: "Wood & panels", t9: "Paint", t10: "Ceramics & sanitary ware", t11: "Furniture & kitchens", t12: "Hardware & accessories",
     rulesKicker: "Trust", rulesH: "The bot's rules are <em>fixed</em>, not a mood", rulesSub: "Every rule is written in code and tested before every update.",
     r1h: "Never invents a price or a quantity", r1: "Price and stock come only from your data. When unsure, it asks or hands over to sales.",
     r2h: "Your staff aren't your customers", r2: "Staff see internal details; customers don't: internal codes and brands you hide never show.",
@@ -444,6 +780,66 @@ function waLink(kind, lang) {
   return "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(T[lang][kind === "talk" ? "waTalk" : "waDemo"]);
 }
 
+/* ---- hero chat examples: one per trade, so most visitors see their own world. The chat plays them in turn. */
+var CLOSE = { ar: "ده عرض السعر يفندم. فريق المبيعات هيكلمك يأكد الطلب والتوصيل.",
+              en: "Here's your quote. Our sales team will call you to confirm the order and delivery." };
+var SCENES = {
+  ar: [
+    { c1: "مساء الخير، عندكم شاحن سامسونج 25 وات أصلي؟ محتاج 30", c2: "مساء النور يفندم، أيوه متاح. سعر القطعة 350 ج.م (سعر مبدئي). أعملك عرض سعر بالـ 30؟",
+      c3: "تمام، وضيف 30 كابل Type-C متر ونص", pdfName: "عرض سعر #1048", pdfLines: "2 بند · 14,100 ج.م", t1: "23:12", t2: "23:13" },
+    { c1: "صباح الخير، عندكم أسمنت بورتلاندي؟ محتاج 50 شيكارة", c2: "صباح النور يفندم، متاح. الشيكارة 200 ج.م (سعر مبدئي). أعملك عرض سعر بالـ 50 شيكارة؟",
+      c3: "أيوه، وضيف 10 شكاير جبس", pdfName: "عرض سعر #1049", pdfLines: "2 بند · 11,500 ج.م", t1: "08:05", t2: "08:06" },
+    { c1: "مساء الخير، عندكم تيل فرامل أمامي لانسر 2015؟ محتاج 4 أطقم", c2: "مساء النور يفندم، أيوه متاح. الطقم 650 ج.م (سعر مبدئي). أعملك عرض سعر بالـ 4 أطقم؟",
+      c3: "تمام، وضيف 4 فلتر زيت لنفس العربية", pdfName: "عرض سعر #1050", pdfLines: "2 بند · 3,320 ج.م", t1: "19:30", t2: "19:31" },
+    { c1: "أهلاً، عندكم كريم مرطب 200 مل كود C-200؟ محتاج 24 علبة", c2: "أهلاً بحضرتك، أيوه متاح. العلبة 95 ج.م (سعر مبدئي). أعملك عرض سعر بالـ 24 علبة؟",
+      c3: "تمام، وضيف 12 لوشن من نفس النوع", pdfName: "عرض سعر #1051", pdfLines: "2 بند · 3,600 ج.م", t1: "14:20", t2: "14:21" }
+  ],
+  en: [
+    { c1: "Good evening, do you have the original Samsung 25 W charger? I need 30", c2: "Good evening! Yes, it's in stock. 350 EGP each (indicative). Shall I make you a quote for 30?",
+      c3: "OK, and add 30 USB-C cables, 1.5 m", pdfName: "Quote #1048", pdfLines: "2 lines · 14,100 EGP", t1: "23:12", t2: "23:13" },
+    { c1: "Good morning, do you have Portland cement? I need 50 bags", c2: "Good morning! It's in stock. 200 EGP a bag (indicative). Shall I make you a quote for 50 bags?",
+      c3: "Yes, and add 10 bags of gypsum", pdfName: "Quote #1049", pdfLines: "2 lines · 11,500 EGP", t1: "08:05", t2: "08:06" },
+    { c1: "Good evening, do you have front brake pads for a 2015 Lancer? I need 4 sets", c2: "Good evening! Yes, it's in stock. 650 EGP a set (indicative). Shall I make you a quote for 4 sets?",
+      c3: "OK, and add 4 oil filters for the same car", pdfName: "Quote #1050", pdfLines: "2 lines · 3,320 EGP", t1: "19:30", t2: "19:31" },
+    { c1: "Hi, do you have moisturising cream 200 ml, code C-200? I need 24", c2: "Hi! Yes, it's in stock. 95 EGP each (indicative). Shall I make you a quote for 24?",
+      c3: "OK, and add 12 of the matching lotion", pdfName: "Quote #1051", pdfLines: "2 lines · 3,600 EGP", t1: "14:20", t2: "14:21" }
+  ]
+};
+var scene = 0, autoplay = true, timer = null, paused = false;
+var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function fillScene(lang) {
+  var sc = SCENES[lang][scene];
+  document.querySelector(".phone").querySelectorAll("[data-k]").forEach(function (el) { el.textContent = el.dataset.k === "c4" ? CLOSE[lang] : sc[el.dataset.k]; });
+  document.querySelectorAll(".scenes button").forEach(function (b) {
+    var on = +b.dataset.scene === scene;
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+    b.classList.remove("run");
+    if (on && autoplay && !calm) { void b.offsetWidth; b.classList.add("run"); }
+  });
+}
+
+function showScene(i, animate) {
+  scene = i;
+  var chat = document.querySelector(".chat"), lang = document.documentElement.lang;
+  if (!animate || calm) { fillScene(lang); return; }
+  chat.classList.add("swap");
+  setTimeout(function () {
+    fillScene(lang);
+    chat.classList.remove("play"); void chat.offsetWidth; chat.classList.add("play");
+    chat.classList.remove("swap");
+  }, 250);
+}
+
+function tick() {
+  clearTimeout(timer);
+  if (!autoplay || calm) return;
+  timer = setTimeout(function () {
+    if (!paused && !document.hidden) showScene((scene + 1) % SCENES.ar.length, true);
+    tick();
+  }, 7000);
+}
+
 function setLang(lang) {
   var t = T[lang];
   document.documentElement.lang = lang;
@@ -453,6 +849,7 @@ function setLang(lang) {
   document.querySelectorAll("[data-i18n-html]").forEach(function (el) { if (t[el.dataset.i18nHtml] != null) el.innerHTML = t[el.dataset.i18nHtml]; });
   document.querySelectorAll("[data-i18n-aria]").forEach(function (el) { if (t[el.dataset.i18nAria] != null) el.setAttribute("aria-label", t[el.dataset.i18nAria]); });
   document.querySelectorAll(".chat").forEach(function (el) { el.dir = lang === "ar" ? "rtl" : "ltr"; });
+  fillScene(lang);
   var b = document.getElementById("lang");
   b.textContent = lang === "ar" ? "English" : "عربي";
   b.setAttribute("aria-label", lang === "ar" ? "Switch to English" : "التبديل للعربية");
@@ -472,6 +869,22 @@ document.getElementById("lang").addEventListener("click", function () {
   try { saved = localStorage.getItem("ws_lang"); } catch (e) {}
   var q = new URLSearchParams(location.search).get("lang");
   setLang(q === "en" || q === "ar" ? q : saved === "en" ? "en" : "ar");
+})();
+
+(function () {
+  var bar = document.querySelector(".scenes");
+  bar.hidden = false; /* without JavaScript the first example stays and the switcher is not shown */
+  bar.addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-scene]");
+    if (!b) return;
+    autoplay = false; clearTimeout(timer); /* the visitor picked one: stop rotating */
+    showScene(+b.dataset.scene, true);
+  });
+  var demo = document.querySelector(".demo");
+  demo.addEventListener("mouseenter", function () { paused = true; });
+  demo.addEventListener("mouseleave", function () { paused = false; });
+  if (!calm) document.querySelector(".chat").classList.add("play");
+  tick();
 })();
 </script>
 </body>
