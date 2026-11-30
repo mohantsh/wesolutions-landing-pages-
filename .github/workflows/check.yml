@@ -1,0 +1,19 @@
+# Runs on every pull request: the pages must be valid and every local file they use must exist,
+# so a broken page is caught before it reaches main (where a push deploys it).
+name: Check pages
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  check:
+    name: Check pages
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the pages and their files
+        run: python3 scripts/check-pages.py
